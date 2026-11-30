@@ -1,16 +1,17 @@
 ---
 title: "Shape data you already have with Custom Datasets"
 sidebarTitle: "Custom Datasets"
-description: "Turn synced data into a reusable table, then build columns, health scores, chat answers, and dashboards on it."
+description: "Turn synced data into a reusable table, then build columns, health scores, signals, chat answers, and dashboards on it."
 ---
 
-Shape the data you already have into a table you define once. Columns, chat, and dashboards all read that table. It works like a lightweight semantic layer for your account data: you decide the grain and the values, and the rest of Cora uses them.
+Shape the data you already have into a table you define once. Columns, signals, chat, and dashboards all read that table. It works like a lightweight semantic layer for your account data: you decide the grain and the values, and the rest of Cora uses them.
 
 ```mermaid
 flowchart LR
   Sources["Integrations, warehouse tables, uploaded sheets"] --> Datasets["Join, filter, compare, aggregate"]
   Datasets --> Columns["Data, Banded, and Rule columns"]
   Columns --> Rollup["Rollup health score"]
+  Datasets --> Signals["Account and event signals"]
   Datasets --> Chat["Chat and dashboards"]
 ```
 
@@ -29,13 +30,24 @@ A column reads one field and applies one aggregation. A dataset is the step befo
 
 A dataset cannot read custom column values or column history. An uploaded document, as opposed to a spreadsheet, cannot feed a score.
 
+## Signals
+
+An account or event dataset can be a source for a signal.
+An admin sets the rule in Signals or in chat.
+Use a dataset when a normal signal rule cannot express the condition, such as a join, a ratio, a minimum or maximum, an age, or a period comparison.
+The dataset itself does not support changed-to or changed-from.
+Build a custom column on the dataset when the signal needs a transition.
+An account dataset fires once for each account while the row matches.
+A later match, after the row stopped matching, does not fire again.
+An event dataset fires once per row.
+
 ## Grain
 
 Grain is how many rows the dataset has, and what each row is.
 
 - **Account.** One row per account. Use it with any column aggregation.
 - **Event.** One row per event, with an event time. Use it with count, sum, or average in the last N days.
-- **Custom.** Any other shape. Chat and dashboards can read it. It does not appear in the column picker.
+- **Custom.** Any other shape. Chat and dashboards can read it. It does not appear in the column picker or as a signal source.
 
 ## Create a dataset in chat
 
