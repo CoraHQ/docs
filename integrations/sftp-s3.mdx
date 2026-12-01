@@ -156,7 +156,10 @@ account_id,account_name,renewal_date,health_score,active_users
 
 ### Required columns
 
-Every row needs an account ID that matches your CRM, such as the Salesforce Account ID, so Cora can link the row to an account.
+Every row needs an account ID that matches your CRM, such as the Salesforce Account ID.
+Each feed stays its own table with the columns you send, and Cora doesn't merge it into your CRM data or other feeds.
+The account ID lets Cora look up an account's rows in your feed alongside its data from your other connected sources.
+
 Every row also needs the key for its pattern, such as `snapshot_date` for a daily snapshot or `event_id` for an event log.
 All other columns are up to you.
 
