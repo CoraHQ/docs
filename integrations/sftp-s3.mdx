@@ -4,14 +4,14 @@ sidebarTitle: "SFTP / S3"
 description: "Upload account and event data to Cora using SFTP or Amazon S3 file transfers as an alternative to direct API integrations."
 ---
 
-Some Cora implementations require your team to deliver structured data files (CSV) on a regular basis — for example, daily account-level metric snapshots that power agent workflows like QBR prep or renewal outreach.
+Some Cora implementations require your team to deliver structured data files (CSV) on a regular basis, for example daily account-level metric snapshots that power agent workflows like QBR prep or renewal outreach.
 
-Cora hosts the endpoint. Your team pushes files; we handle ingestion from there.
+Cora hosts the endpoint. Your team pushes files, and Cora handles ingestion from there.
 
 There are two delivery options depending on your infrastructure:
 
-- **S3-compatible endpoint (preferred)** — ideal if your data team can push to an S3-compatible bucket using standard AWS SDKs or tools
-- **SFTP** — for teams that require traditional SFTP file transfer
+- **S3-compatible endpoint (preferred)**: ideal if your data team can push to an S3-compatible bucket using standard AWS SDKs or tools
+- **SFTP**: for teams that require traditional SFTP file transfer
 
 Your Cora implementation team will confirm which method to use during onboarding.
 
@@ -23,8 +23,8 @@ Cora provides a dedicated S3-compatible bucket for your organization. Any tool o
 
 Your Cora team will send the following credentials via a secure link:
 
-- **Endpoint URL** — the S3-compatible endpoint
-- **Bucket name** — scoped to your organization
+- **Endpoint URL**: the S3-compatible endpoint
+- **Bucket name**: scoped to your organization
 - **Access Key ID**
 - **Secret Access Key**
 - **Region**
@@ -54,10 +54,10 @@ Cora provides a dedicated, hosted SFTP endpoint for your organization. No infras
 
 ### What Cora Provides
 
-- **Host** — a dedicated subdomain (for example, `yourcompany.sftp.cora.ai`)
-- **Port** — 22
-- **Username** — provided by Cora
-- **Authentication** — SSH public key
+- **Host**: a dedicated subdomain (for example, `yourcompany.sftp.cora.ai`)
+- **Port**: 22
+- **Username**: provided by Cora
+- **Authentication**: SSH public key
 
 ### What You Need to Do
 
@@ -79,72 +79,67 @@ Cora provides a dedicated, hosted SFTP endpoint for your organization. No infras
 ## How Cora loads your files
 
 Each folder you push to is one **feed**, and Cora loads each feed into one table.
-Cora reads every file in the folder that is new or changed since the last load, so re-uploading a file under the same name reloads it.
-After a file has loaded, Cora does not read it again, so you can overwrite or delete it.
+On every load, Cora reads the files in the folder that are new or changed since the last load.
+Re-uploading a file under the same name reloads it.
+Cora doesn't read a file again after it loads, so you can overwrite or delete it.
 
-For each feed, you decide two things, because you know your data best:
+You define the columns in each feed.
+To set up the load, Cora needs three things from you per feed:
 
-- **Grain** — what one row represents, such as one account, one account per day, or one event
-- **Delivery style** — whether each file is a full copy of the data or only new and changed records
+- **Pattern**: one of the patterns below
+- **Grain**: what one row represents, such as one account, one account per day, or one event
+- **Key**: the column or columns that identify a row
 
-Your answers determine how Cora loads the feed.
-Tell your Cora contact the grain, the delivery style, and the key column for each feed.
+## Delivery patterns
 
-## Choose a pattern for each feed
+| Pattern | Use it for | What you send |
+| --- | --- | --- |
+| **Full refresh** | Current account attributes, owners, contract dates | All rows, overwriting one file |
+| **Full refresh with history** | Current attributes where you also want past values | All rows, overwriting one file |
+| **Daily snapshot** | Metrics you want to trend day over day | One dated file per day |
+| **Incremental** | Large tables that change a little each day | Dated files with new and changed rows only |
+| **Event log** | Transactions, logins, support interactions | Dated files with each event once |
 
-| Your data | What you send | How Cora loads it | Records you delete |
-| --- | --- | --- | --- |
-| Current state, such as account attributes, owners, and contract dates | The full set every time, overwriting one file | Replaces the table with the latest file | Disappear from Cora |
-| Current state where you want change history | The full set every time, overwriting one file | Keeps the current version of each row plus its past versions | Marked as no longer current |
-| Daily snapshots, such as metrics you want to trend | One dated file per day, one row per entity per date | Adds each day and keeps every past day | Stay on past dates and have no row on later dates |
-| Changes only, for large tables | Dated files containing only new and changed rows | Updates rows by key | Stay until you send a deletion flag or a full file |
-| Events, such as transactions or usage events | Dated files containing each event once | Adds new events by event ID | Stay, because events are a permanent record |
+Tell your Cora contact which pattern each feed uses. For example, `accounts/` is a full refresh keyed on `account_id`.
 
-### Current state
+### Full refresh
 
-Use this pattern when you only need the latest values, which covers most account-level attributes.
-Overwrite the same file, such as `accounts/accounts.csv`, with the full set of rows on every delivery.
-Cora replaces the table on each load, so it always matches your latest file.
-Files do not pile up in the bucket, and a record you delete upstream disappears from Cora on the next load.
+Overwrite one file, such as `accounts/accounts.csv`, with every row on each delivery.
+Cora replaces the table with the contents of the latest file.
+A record you remove from the file is removed from Cora on the next load.
+This is the right choice for most account-level data.
 
-You can include an `as_of_date` column to record when the export ran.
-It is not required as a key.
+### Full refresh with history
 
-### Current state with history
+Send the same file as a full refresh.
+Cora keeps the current version of each row and also saves the previous version whenever a row changes or is removed.
+Use this when you want to know what an account looked like at an earlier date without sending a file per day.
 
-Send the same full file as the current-state pattern.
-Cora compares each load with the previous one and keeps past versions of rows that changed or disappeared.
-Use this when you want to see what an account looked like at a point in time without sending a file per day.
+### Daily snapshot
 
-### Daily snapshots
+Push one file per day with the date in its name, such as `metrics/metrics_20260317.csv`.
+Include a `snapshot_date` column. The key is the entity ID plus `snapshot_date`.
+Cora keeps every day, so the table grows by one set of rows per day.
+If you push the same date twice, the later upload replaces the earlier one for that date.
+An account you stop sending keeps its past rows and has no rows for later dates.
 
-Use this pattern when every day's values matter on their own, such as a health score you want to trend.
-Push one file per day, named with the date, such as `metrics/metrics_20260317.csv`.
-Include the entity ID and a `snapshot_date` column, which together form the key.
-If you push the same date twice, the most recently uploaded file wins for that date.
+### Incremental
 
-The table grows by one set of rows per day.
-An account that drops out of your data keeps its past rows and has no row on later dates.
+Push dated files with only the rows that are new or changed since the last delivery.
+Cora updates rows with a matching key and adds the rest.
+A row that's missing from a file is treated as unchanged, not deleted.
+To remove records, add a deletion flag column such as `is_deleted`, or switch to a full refresh.
 
-### Changes only
+### Event log
 
-Use this pattern when a table is too large to send in full on every delivery.
-Push dated files that contain only new and changed rows, keyed by a stable ID.
-Cora updates matching rows and adds new ones.
-
-A record missing from a changes-only file is treated as unchanged, not deleted.
-To remove records, include a deletion flag column such as `is_deleted`, or send a periodic full file.
-
-### Events
-
-Use this pattern for records that never change after they happen, such as transactions, logins, or support interactions.
-Push dated files that contain each event once, with a unique `event_id` and an event timestamp.
-Include the account ID on every row so Cora can tie events to accounts.
+Push dated files with each event once, and include a unique `event_id` and a timestamp on every row.
+Cora adds new events and skips events it has already loaded.
+Events are never removed, because they record something that happened.
 
 ## File format
 
 Cora accepts CSV, JSON, JSON Lines, and Parquet.
-CSV works best in **wide format**, with one row per entity and one column per attribute or metric:
+For CSV, use **wide format**: one row per entity and one column per attribute or metric.
 
 ```csv
 account_id,account_name,renewal_date,health_score,active_users
@@ -152,24 +147,30 @@ account_id,account_name,renewal_date,health_score,active_users
 0015g00000FgHiJ,Globex,2027-01-15,0.65,89
 ```
 
-- Keep one grain per file, and never mix accounts and events in the same file
-- Keep column names stable, because Cora uses them as table columns
-- You can add columns at any time, and Cora picks them up on the next load
-- Use columns instead of one folder per metric
-- Leave missing values empty, and use one consistent spelling for booleans
-- Use ISO dates, such as `2026-03-17`
+- Keep one grain per feed. Don't mix accounts and events in the same file.
+- Keep column names stable, because they become the table's column names.
+- Add new columns whenever you need them. Cora picks them up on the next load.
+- Use columns, not one folder per metric.
+- Leave missing values empty, and use the same spelling for booleans in every file.
+- Use ISO dates, such as `2026-03-17`.
 
-### Related detail records
+### Required columns
 
-If your data includes detail records tied to accounts, such as line items or usage events, you have three options:
+Every row needs an account ID that matches your CRM, such as the Salesforce Account ID, so Cora can link the row to an account.
+Every row also needs the key for its pattern, such as `snapshot_date` for a daily snapshot or `event_id` for an event log.
+All other columns are up to you.
 
-- **Separate feed** — send the detail records as their own feed, with the account ID on every row
-- **Summary columns** — add pre-aggregated values to the account row when the raw detail isn't needed
-- **JSON column** — embed small, bounded nested data in one column of the account row
+### Related records
+
+For records that belong to an account, such as line items or usage events, choose one of these options:
+
+- Send them as their own feed, with the account ID on every row.
+- Add summary columns to the account row, when you don't need the individual records.
+- Put small, bounded nested data in a JSON column on the account row.
 
 ## Folder structure
 
-Create one folder per feed, and push only files with the same columns and grain to each folder:
+Create one folder per feed. Every file in a folder should have the same columns and grain.
 
 ```text
 accounts/accounts.csv
@@ -179,20 +180,6 @@ usage_events/usage_events_20260317.csv
 ```
 
 Your Cora contact confirms the folder names during onboarding.
-
-## Choosing fields
-
-Cora doesn't prescribe a schema, because you know which of your data describes your customers best.
-Send the fields your team already uses to judge an account, and add more later as you need them.
-
-Every feed needs an ID that matches the account ID in your CRM, such as the Salesforce Account ID, so Cora can tie rows to accounts.
-Beyond that, these kinds of fields are commonly useful:
-
-- **Identity** — account name and any secondary IDs
-- **Commercial** — plan, contract value, renewal date
-- **Ownership** — owner names and emails, such as the CSM or account executive
-- **Health and usage** — the metrics your team uses to judge an account
-- **Flags** — fields that mark accounts to include, exclude, or pause outreach for
 
 ## Security
 
@@ -206,7 +193,7 @@ Beyond that, these kinds of fields are commonly useful:
 Here's the typical flow from start to first delivery:
 
 <Steps>
-  <Step title="Choose a pattern for each feed and share its grain and key column with Cora">
+  <Step title="Choose a pattern for each feed and share it with Cora, along with the grain and key">
   </Step>
   <Step title="Build the export for each feed">
   </Step>
