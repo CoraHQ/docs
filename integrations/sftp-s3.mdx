@@ -4,14 +4,14 @@ sidebarTitle: "SFTP / S3"
 description: "Upload account and event data to Cora using SFTP or Amazon S3 file transfers as an alternative to direct API integrations."
 ---
 
-Some Cora implementations require your team to deliver structured data files (CSV) on a regular basis, for example daily account-level metric snapshots that power agent workflows like QBR prep or renewal outreach.
+Some Cora implementations require your team to deliver structured data files (CSV) on a regular basis — for example, daily account-level metric snapshots that power agent workflows like QBR prep or renewal outreach.
 
-Cora hosts the endpoint. Your team pushes files, and Cora handles ingestion from there.
+Cora hosts the endpoint. Your team pushes files; we handle ingestion from there.
 
 There are two delivery options depending on your infrastructure:
 
-- **S3-compatible endpoint (preferred)**: ideal if your data team can push to an S3-compatible bucket using standard AWS SDKs or tools
-- **SFTP**: for teams that require traditional SFTP file transfer
+- **S3-compatible endpoint (preferred)** — ideal if your data team can push to an S3-compatible bucket using standard AWS SDKs or tools
+- **SFTP** — for teams that require traditional SFTP file transfer
 
 Your Cora implementation team will confirm which method to use during onboarding.
 
@@ -23,8 +23,8 @@ Cora provides a dedicated S3-compatible bucket for your organization. Any tool o
 
 Your Cora team will send the following credentials via a secure link:
 
-- **Endpoint URL**: the S3-compatible endpoint
-- **Bucket name**: scoped to your organization
+- **Endpoint URL** — the S3-compatible endpoint
+- **Bucket name** — scoped to your organization
 - **Access Key ID**
 - **Secret Access Key**
 - **Region**
@@ -54,10 +54,10 @@ Cora provides a dedicated, hosted SFTP endpoint for your organization. No infras
 
 ### What Cora Provides
 
-- **Host**: a dedicated subdomain (for example, `yourcompany.sftp.cora.ai`)
-- **Port**: 22
-- **Username**: provided by Cora
-- **Authentication**: SSH public key
+- **Host** — a dedicated subdomain (for example, `yourcompany.sftp.cora.ai`)
+- **Port** — 22
+- **Username** — provided by Cora
+- **Authentication** — SSH public key
 
 ### What You Need to Do
 
