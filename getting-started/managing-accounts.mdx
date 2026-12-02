@@ -95,6 +95,16 @@ You can also add accounts individually without importing from a CRM:
 
 Archive an account to take it out of your Accounts list without deleting anything. You can unarchive it later, and nothing is lost.
 
+### What archived means
+
+An archived account is hidden from lists and read-only. Cora won't run agents or log new lifecycle events for it.
+
+- **View:** You can still open the account and see everything on it.
+- **Read-only:** You can't edit it, run agents, approve or retry tasks, or add tasks, lifecycle events, or column values. You can still change task status and give feedback on or delete lifecycle events. Cora tells you to unarchive the account if you try to change something else.
+- **Incoming data:** Emails, Slack messages, and CRM data are still saved to the account, so nothing is missing when you come back. They don't create lifecycle events or start agents.
+- **No catch-up:** When you unarchive, Cora doesn't replay agent runs or lifecycle events skipped while the account was archived.
+- **Stays archived:** An account you archive stays archived until you unarchive it. New activity, such as an email from the account, doesn't bring it back.
+
 <Steps>
   <Step title="Archive">
     1. Navigate to the **Accounts** page.
