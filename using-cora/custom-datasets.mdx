@@ -39,7 +39,10 @@ The dataset itself does not support changed-to or changed-from.
 Build a custom column on the dataset when the signal needs a transition.
 An account dataset fires once for each account while the row matches.
 A later match, after the row stopped matching, does not fire again.
-An event dataset fires once per row.
+An event dataset fires once per row when the query selects a stable id.
+Without an id, a column that changes, such as an age, fires the row again on the next run.
+Select a stable id so the same row does not fire twice.
+Adding a rule fires for every account or row that matches at that moment.
 
 ## Grain
 
