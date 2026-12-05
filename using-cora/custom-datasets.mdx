@@ -1,16 +1,17 @@
 ---
 title: "Shape data you already have with Custom Datasets"
 sidebarTitle: "Custom Datasets"
-description: "Turn synced data into a reusable table, then build columns, health scores, chat answers, and dashboards on it."
+description: "Turn synced data into a reusable table, then build columns, health scores, signals, chat answers, and dashboards on it."
 ---
 
-Shape the data you already have into a table you define once. Columns, chat, and dashboards all read that table. It works like a lightweight semantic layer for your account data: you decide the grain and the values, and the rest of Cora uses them.
+Shape the data you already have into a table you define once. Columns, signals, chat, and dashboards all read that table. It works like a lightweight semantic layer for your account data: you decide the grain and the values, and the rest of Cora uses them.
 
 ```mermaid
 flowchart LR
   Sources["Integrations, warehouse tables, uploaded sheets"] --> Datasets["Join, filter, compare, aggregate"]
   Datasets --> Columns["Data, Banded, and Rule columns"]
   Columns --> Rollup["Rollup health score"]
+  Datasets --> Signals["Account and event signals"]
   Datasets --> Chat["Chat and dashboards"]
 ```
 
@@ -29,13 +30,24 @@ A column reads one field and applies one aggregation. A dataset is the step befo
 
 A dataset cannot read custom column values or column history. An uploaded document, as opposed to a spreadsheet, cannot feed a score.
 
+## Signals
+
+You can use any **account** or **event** dataset as a source for a rule-based signal. An Admin can set up the rule either in **Signals** or in chat. Reach for a dataset when standard signal rules can't express the condition on their own, such as cross-table joins, ratios, min/max rollups, age calculations, or period-over-period comparisons.
+
+A few things to keep in mind about how dataset signals fire:
+
+- **Immediate evaluation:** When you add a new rule, it fires right away for every account or row that already matches.
+- **Account datasets:** Each matching account fires once. If an account stops matching and later matches again, it won't fire a second time.
+- **Event datasets:** Each matching row fires once as long as your query includes a stable `id` column. Without one, Cora fingerprints the row's columns, so any changing value (like an open ticket's age) will cause the same row to fire again on the next run.
+- **Change detection (`changed to` / `changed from`):** Datasets don't store history on their own, so transition operators aren't available directly on a dataset. If you need a signal to fire when a value changes, build a custom column on top of the dataset and point your signal at that column instead.
+
 ## Grain
 
 Grain is how many rows the dataset has, and what each row is.
 
 - **Account.** One row per account. Use it with any column aggregation.
 - **Event.** One row per event, with an event time. Use it with count, sum, or average in the last N days.
-- **Custom.** Any other shape. Chat and dashboards can read it. It does not appear in the column picker.
+- **Custom.** Any other shape. Chat and dashboards can read it. It does not appear in the column picker or as a signal source.
 
 ## Create a dataset in chat
 
@@ -73,9 +85,7 @@ A view is always current. A table refreshes hourly. Ask Cora to list your datase
 
 Ask Cora to change or delete a dataset. An Admin has to confirm.
 
-- Cora rejects a change that would break a column or another dataset.
-- Grain cannot change while a column still reads the dataset.
-- Delete is blocked while a column or another dataset uses it. Point those at something else first.
+Cora rejects a save that would break a column, another dataset, or a signal still using this dataset. You cannot change the grain or delete the dataset while any of those still read it, and you cannot drop a column that a signal rule or another column still reads. Point them at something else first.
 
 ## Uploaded spreadsheets
 
