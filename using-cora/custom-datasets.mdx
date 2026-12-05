@@ -32,17 +32,14 @@ A dataset cannot read custom column values or column history. An uploaded docume
 
 ## Signals
 
-An account or event dataset can be a source for a signal.
-An admin sets the rule in Signals or in chat.
-Use a dataset when a normal signal rule cannot express the condition, such as a join, a ratio, a minimum or maximum, an age, or a period comparison.
-The dataset itself does not support changed-to or changed-from.
-Build a custom column on the dataset when the signal needs a transition.
-An account dataset fires once for each account while the row matches.
-A later match, after the row stopped matching, does not fire again.
-An event dataset fires once per row when the query selects a stable id.
-Without an id, a column that changes, such as an age, fires the row again on the next run.
-Select a stable id so the same row does not fire twice.
-Adding a rule fires for every account or row that matches at that moment.
+You can use any **account** or **event** dataset as a source for a rule-based signal. An Admin can set up the rule either in **Signals** or in chat. Reach for a dataset when standard signal rules can't express the condition on their own, such as cross-table joins, ratios, min/max rollups, age calculations, or period-over-period comparisons.
+
+A few things to keep in mind about how dataset signals fire:
+
+- **Immediate evaluation:** When you add a new rule, it fires right away for every account or row that already matches.
+- **Account datasets:** Each matching account fires once. If an account stops matching and later matches again, it won't fire a second time.
+- **Event datasets:** Each matching row fires once as long as your query includes a stable `id` column. Without one, Cora fingerprints the row's columns, so any changing value (like an open ticket's age) will cause the same row to fire again on the next run.
+- **Change detection (`changed to` / `changed from`):** Datasets don't store history on their own, so transition operators aren't available directly on a dataset. If you need a signal to fire when a value changes, build a custom column on top of the dataset and point your signal at that column instead.
 
 ## Grain
 
