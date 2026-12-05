@@ -85,9 +85,7 @@ A view is always current. A table refreshes hourly. Ask Cora to list your datase
 
 Ask Cora to change or delete a dataset. An Admin has to confirm.
 
-- Cora rejects a change that would break a column or another dataset.
-- Grain cannot change while a column still reads the dataset.
-- Delete is blocked while a column or another dataset uses it. Point those at something else first.
+Cora rejects a save that would break a column, another dataset, or a signal still using this dataset. You cannot change the grain or delete the dataset while any of those still read it, and you cannot drop a column that a signal rule or another column still reads. Point them at something else first.
 
 ## Uploaded spreadsheets
 
