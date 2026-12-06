@@ -72,6 +72,7 @@
           "using-cora/custom-columns",
           "using-cora/account-briefs",
           "using-cora/surveys",
+          "using-cora/checklists",
           "using-cora/slide-decks",
           "using-cora/feedback"
         ]
