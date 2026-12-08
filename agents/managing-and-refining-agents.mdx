@@ -1,7 +1,7 @@
 ---
 title: "Manage and Refine Your Cora Agents"
 sidebarTitle: "Managing"
-description: "Review agent runs, refine agents through chat, edit configuration, pause or delete agents, and roll back with version history."
+description: "Review agent runs, refine agents through chat, edit configuration, choose who can create agents, pause or delete agents, and roll back with version history."
 ---
 
 Once you have built an agent (see [Building Your First Agent](/agents/building-your-first-agent)), you will want to monitor how it performs, make adjustments, and manage its lifecycle. This article covers day-to-day agent operations.
@@ -99,6 +99,26 @@ You can also edit agent details directly on the Agents page when you created the
 - **Tasks:** View the individual steps the agent performs
 
 For more complex changes (like adjusting what data the agent queries, changing recipients, or modifying the agent's behavior), use the chat-based refinement described above.
+
+## Who can create agents
+
+Admins choose which Operators can create new agents. Admins can always create agents.
+
+<Steps>
+  <Step title="Choose who can create agents">
+    1. Navigate to **Settings** → **Settings** → **Permissions**.
+    2. Under **Who can create agents**, choose an option.
+    3. Click **Save**.
+  </Step>
+</Steps>
+
+- **Operators & Admins:** Every Operator can create agents. This is the default.
+- **Admins only:** Only Admins can create agents.
+- **Admins & selected people:** Admins and the Operators you pick can create agents. Pick at least one person.
+
+An Operator who cannot create agents sees **New Agent** turned off. If they ask Cora in chat to build an agent, Cora tells them which Admins to ask, along with anyone else who can create agents.
+
+The setting covers new agents only. Everyone can still chat with Cora and run agents. Existing agents keep running, and the person who created an agent can still edit it.
 
 ## Pausing, Reactivating, and Deleting
 
