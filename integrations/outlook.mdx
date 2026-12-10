@@ -1,0 +1,106 @@
+---
+title: "Integrate Outlook with Cora"
+sidebarTitle: "Outlook"
+description: "Connect Microsoft 365 Outlook Mail to Cora to send and reply to emails, search your inbox from chat and agents, and sync customer threads into Timeline and Signals."
+---
+
+The Outlook integration connects your Microsoft 365 mailbox to Cora so you can send and reply to customer emails, search and read your inbox from chat and agents, and sync email threads into Account Timeline and Signals.
+
+<Note>
+  **Integration Type**: OAuth 2.0 (Delegated), User-Level<br />**Setup Time**: 2–5 minutes per user (plus one-time IT admin consent if required by your Microsoft Entra ID tenant)<br />**Required Role**: Any workspace member (Admin, Operator, or Viewer)
+</Note>
+
+## What Outlook integration does
+
+Phase 1 of the Outlook integration covers **Outlook Mail**:
+
+- **Send and reply from your own mailbox** — Send new emails and reply to existing threads directly from your Microsoft 365 / Outlook address, preserving reply threading via Microsoft Graph `conversationId`.
+- **Live inbox search and reading** — Search your inbox, read messages and threads, and inspect email attachments (including spreadsheets) directly from Cora chat and agent email tools.
+- **Automatic Timeline and Signals sync** — Cora ingests your mailbox every 15 minutes with a 30-day initial history window. Synced messages appear on the Account Timeline with **Open in Outlook** links, and AI-extracted lifecycle events appear in [Signals](/using-cora/signals) (`outlook_message`) with **View in Outlook** links.
+- **Tenant ingest scope** — Sync respects your organization's ingest scope setting (`customer_only` by default, which ingests only customer-matched threads, or `all`).
+
+## Prerequisites
+
+Before you connect Outlook, make sure you have:
+
+- A Microsoft 365 work account with an Outlook mailbox
+- An active Cora.ai workspace account (Admin, Operator, or Viewer)
+- One-time Microsoft Entra ID admin consent granted for your tenant, if your organization restricts user consent for mail permissions
+
+## One-time Microsoft Entra ID admin consent
+
+Many Microsoft 365 tenants restrict non-admin users from consenting to mail permissions in Microsoft Entra ID. When user consent is restricted, team members see an **Approval required** or admin consent prompt when they try to connect Outlook.
+
+An Entra ID **Cloud Application Administrator** or **Global Administrator** can approve Cora once for the organization using the direct admin consent URL:
+
+```text
+https://login.microsoftonline.com/organizations/adminconsent?client_id=483036e1-91f5-4bb2-87bf-388ae307ebb7
+```
+
+You can also [open the Microsoft Entra ID admin consent prompt directly](https://login.microsoftonline.com/organizations/adminconsent?client_id=483036e1-91f5-4bb2-87bf-388ae307ebb7).
+
+- **Microsoft Publisher Verified** — Cora's Entra application (`483036e1-91f5-4bb2-87bf-388ae307ebb7`) is Microsoft Publisher Verified and displays the blue verified publisher badge on the Microsoft consent screen.
+- **Self-service handoff for team members** — If a non-admin clicks **Connect** before admin consent is granted, Cora's **Integrations** screen surfaces a direct **Grant admin consent** link they can copy and share with their IT admin.
+- **Optional user scoping** — If you want to restrict which employees can connect Outlook to Cora, open the Cora Enterprise Application in Microsoft Entra ID (**Entra ID** → **Enterprise apps** → **All applications**), go to **Properties**, set **Assignment required?** to **Yes**, and assign only your Customer Success security group (or specific users) under **Users and groups**.
+
+<Note>
+  Granting tenant-wide admin consent only allows users to complete OAuth sign-in without an approval block. It does **not** give Cora access to anyone's mailbox automatically — Cora only accesses mailboxes of users who explicitly connect their own account.
+</Note>
+
+## Required permissions
+
+Cora uses **delegated per-user OAuth**, not app-only or tenant-wide daemon access. Cora can only read or send mail for users who individually connect their own Outlook account.
+
+| Microsoft Graph scope | Why Cora requests it |
+| --- | --- |
+| `Mail.Read` | Read messages and threads for live inbox search/read and automatic sync into Account Timeline and Signals |
+| `Mail.ReadWrite` | Create and manage drafts during send and reply workflows |
+| `Mail.Send` | Send new emails and reply to threads on behalf of the connected user |
+| `Calendars.Read`, `Calendars.ReadWrite` | Requested up front so upcoming Outlook Calendar support works without requiring your organization to re-consent |
+| `User.Read` | Identify the connected user's mailbox SMTP address and profile |
+| `openid`, `profile`, `email`, `offline_access` | OpenID Connect sign-in and refresh tokens for background 15-minute mailbox sync |
+
+## Setup steps
+
+Each team member connects their own Microsoft 365 mailbox in Cora. Connecting Outlook is available to all workspace members, including users with the **Viewer** role.
+
+<Steps>
+  <Step title="Open Integrations">
+    1. Sign in to Cora.ai.
+    2. Go to **Settings** → **Integrations**.
+  </Step>
+  <Step title="Connect Outlook">
+    1. Locate the **Outlook** card and click **Connect**.
+    2. Sign in with your Microsoft 365 work account and complete any MFA prompts.
+    3. Review the permissions and accept to authorize Cora.
+
+    If Microsoft displays an **Approval required** prompt, return to Cora's **Integrations** screen and share the **Grant admin consent** link with your IT admin. Once they approve it, click **Connect** again.
+  </Step>
+  <Step title="Verify connection and initial sync">
+    1. You are redirected back to Cora.ai and the **Outlook** card shows **Connected** along with your connected mailbox address.
+    2. Your initial 30-day mailbox sync starts automatically on the 15-minute sync schedule.
+  </Step>
+</Steps>
+
+## Important notes and current scope
+
+Keep the following behavior and Phase 1 boundaries in mind when using Outlook with Cora:
+
+- **Gmail precedence** — If you connect both Gmail and Outlook to your Cora user account, Cora uses Gmail as your default mailbox for live send and read actions.
+- **Send-as aliases (`from_alias`)** — Send-as aliases are supported for Gmail only. Outlook always sends from your connected mailbox address.
+- **Phase 1 scope** — Phase 1 supports Outlook Mail (send and reply, live inbox search and reading including attachments, and 15-minute ingestion into Account Timeline and AI Signals). The following are not yet included in Phase 1:
+  - Outlook Calendar sync
+  - Rule-based email triggers
+  - Instant webhook reply resumption
+
+## Disconnecting
+
+To disconnect your Outlook mailbox from Cora:
+
+1. Go to **Settings** → **Integrations**.
+2. Locate the **Outlook** card.
+3. Click **Disconnect** and confirm.
+
+You can also revoke Cora's access from your Microsoft account permissions in [My Apps](https://myapps.microsoft.com) or have an IT admin remove access in the Microsoft Entra admin center.
+
+If you need help, email [support@cora.ai](mailto:support@cora.ai).

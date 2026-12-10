@@ -85,6 +85,7 @@
           "integrations/hubspot",
           "integrations/slack",
           "integrations/gmail-google-drive",
+          "integrations/outlook",
           "integrations/google-calendar",
           "integrations/gong",
           "integrations/intercom",
