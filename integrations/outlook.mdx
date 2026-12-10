@@ -12,12 +12,12 @@ The Outlook integration connects your Microsoft 365 mailbox to Cora so you can s
 
 ## What Outlook integration does
 
-Phase 1 of the Outlook integration covers **Outlook Mail**:
+The Outlook integration currently supports **Outlook Mail** (Outlook Calendar sync is coming soon):
 
-- **Send and reply from your own mailbox** — Send new emails and reply to existing threads directly from your Microsoft 365 / Outlook address, preserving reply threading via Microsoft Graph `conversationId`.
-- **Live inbox search and reading** — Search your inbox, read messages and threads, and inspect email attachments (including spreadsheets) directly from Cora chat and agent email tools.
-- **Automatic Timeline and Signals sync** — Cora ingests your mailbox every 15 minutes with a 30-day initial history window. Synced messages appear on the Account Timeline, and AI-extracted lifecycle events appear in [Signals](/using-cora/signals) (`outlook_message`).
-- **Tenant ingest scope** — Sync respects your organization's ingest scope setting (`customer_only` by default, which ingests only customer-matched threads, or `all`).
+- **Send and reply from your own mailbox** — Send new emails and reply to existing threads directly from your Microsoft 365 / Outlook address while keeping replies in the same conversation thread.
+- **Live inbox search and reading** — Search your inbox, read messages and threads, and inspect email attachments (including spreadsheets) directly from Cora chat and agents.
+- **Automatic Timeline and Signals sync** — Cora syncs your mailbox every 15 minutes with a 30-day initial history window. Synced messages appear on the Account Timeline, and AI-extracted lifecycle events appear in [Signals](/using-cora/signals).
+- **Customer-scoped sync by default** — Sync respects your organization's email sync scope: by default Cora syncs only threads matching your customer accounts, with an option for admins to sync all mailbox threads.
 
 ## Prerequisites
 
@@ -81,17 +81,6 @@ Each team member connects their own Microsoft 365 mailbox in Cora. Connecting Ou
     2. Your initial 30-day mailbox sync starts automatically on the 15-minute sync schedule.
   </Step>
 </Steps>
-
-## Important notes and current scope
-
-Keep the following behavior and Phase 1 boundaries in mind when using Outlook with Cora:
-
-- **Gmail precedence** — If you connect both Gmail and Outlook to your Cora user account, Cora uses Gmail as your default mailbox for live send and read actions.
-- **Send-as aliases (`from_alias`)** — Send-as aliases are supported for Gmail only. Outlook always sends from your connected mailbox address.
-- **Phase 1 scope** — Phase 1 supports Outlook Mail (send and reply, live inbox search and reading including attachments, and 15-minute ingestion into Account Timeline and AI Signals). The following are not yet included in Phase 1:
-  - Outlook Calendar sync
-  - Rule-based email triggers
-  - Instant webhook reply resumption
 
 ## Disconnecting
 
