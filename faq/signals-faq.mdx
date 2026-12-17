@@ -27,7 +27,7 @@ Signals are lifecycle events Cora detects across your customer accounts. If you'
   </Accordion>
 
   <Accordion title="Activity with a known customer didn't generate a Signal">
-    Cora matches activity to Accounts by checking whether the participants (call attendees, email recipients, Slack users, etc.) are linked to a company record in your CRM. If the contacts involved aren't associated with the correct company in HubSpot or Salesforce, the activity won't match — even if the company itself is already an Account in Cora.
+    Cora matches activity to Accounts by checking whether the participants (call attendees, email recipients, and so on) are linked to a company record in your CRM. Slack is different: a Signal comes from a channel mapped on the account, not from matching Slack users to a CRM contact. If the contacts involved aren't associated with the correct company in HubSpot or Salesforce, the activity won't match — even if the company itself is already an Account in Cora.
 
     To fix this, associate the relevant contacts with the company record in your CRM. Future activity involving those participants will then match automatically.
   </Accordion>
