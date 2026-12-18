@@ -58,6 +58,7 @@
         "group": "Using Cora",
         "icon": "sparkles",
         "pages": [
+          "using-cora/global-search",
           {
             "group": "Artifacts",
             "root": "using-cora/artifacts",
